@@ -1,5 +1,20 @@
 # R01 — Immutable R00 browser reproduction
 
+## 2026-11-30 — actual WebGL2 software-render gate passed; pending review
+
+The previously blocked render path now works with headed Chromium 144.0.7559.96 under Xvfb and ANGLE/Vulkan SwiftShader. Default headless, headless SwiftShader and headed default context probes still returned null. No physical GPU was available. Reference: [Chromium SwiftShader docs](https://github.com/chromium/chromium/blob/main/docs/gpu/swiftshader.md), CPU software implementation; use only trusted local test content with these flags.
+
+- [Executed harness](verify_camera.py) · [Actual evidence](2026-11-30-webgl2-evidence.json). Both Git blobs exactly match local tested files. R00 HTML matches original blob on main, candidate branch and source commit.
+- The exact original HTML rendered first, via page.set_content. Actual attached vertex and fragment shaders compiled, program linked, 24-bit depth, gl.getError=0, 7/7 numeric metrics identical to R00. No JS page errors.
+- Same seed 27, reset, positive impulse, eight single steps on two test-only pages (16³ grid, 4,096 tracers, dt=1/30, 32 iterations). One inserted read-only snapshot hook exposes tracer array, metrics, running, projection and pending inputs; no mutation of solver. At pause yaw/pitch 26/-15 → 103/31 degrees, 18,567 of 582,407 screenshot pixels changed; bright pixels 4,464 → 4,301. All 12,288 coordinates and exposed state identical; after one identical additional step A/B maximum tracer delta 0, metrics identical. This is not a full hidden solver memory comparison.
+- Positive and negative impulse, single step, reset, projection toggle and resume/pause passed via UI handler invocation; yaw/pitch values assigned directly; pointer drag and native file navigation not specifically exercised. 13/13 harness checks passed, software WebGL2 only. Actual screenshots emitted by the harness; pixel hashes are in evidence. No GPU benchmark, WebGPU, device, performance, XR or artist claim.
+
+Reproduce from this research directory with already available Python/Playwright/Pillow and trusted Chromium:
+```sh
+xvfb-run -a python experiments/R01-browser-reproduction/verify_camera.py experiments/R00-periodic-fluid/index.html --chromium /usr/bin/chromium --output r01-camera-output
+```
+On an actual supported desktop omit xvfb-run and use --hardware for a native renderer (record actual adapter; flag alone is not proof). Original failed evidence below retained. R01 candidate is BROWSER_TESTED / review PENDING; physical hardware remains UNVERIFIED. Do not start R02 until explicit review or waiver. Conditional next hypothesis: a fixed sphere with no-through boundary reduces normal wall velocity and penetration versus same-seed periodic baseline; no dynamic obstacles yet.
+
 2026-11-27 · One hypothesis: R00 is numerically reproducible in Chromium and the actual WebGL2 renderer/controls can be verified without modifying simulation state through camera operations.
 
 Result: **partial pass; round BLOCKED**. R00 remains the baseline. The CPU numerical subgate passed all seven checks in a real Chromium page in both default and requested SwiftShader launch configurations, with the same reported values as R00. WebGL2 context creation returned null in both; no 3D draw, shader compilation, live controls, camera invariance or hardware claim. No new solver or artistic preset. Separate creative PR #73 remains untouched.
