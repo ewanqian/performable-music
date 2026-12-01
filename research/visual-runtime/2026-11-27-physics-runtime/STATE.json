@@ -16,14 +16,32 @@
   },
   "next": {
     "round": "R01",
-    "hypothesis": "R00 numerical and interactive behavior can be reproduced in a browser without modifying simulation state through the camera",
+    "hypothesis": "R00 actual WebGL2 render and paused camera changes preserve exposed simulation state and next-step result; software browser evidence passed; awaiting review",
     "acceptance": [
-      "Reproduce seven numerical checks using actual solver source",
-      "Check WebGL2 shader compilation and 3D render in available browser",
-      "Verify controls and camera-only state invariance",
-      "Record test environment, failures and real evidence; if browser inaccessible mark BLOCKED"
+      "Review software WebGL2 evidence and immutable R00 baseline",
+      "Artist/maintainer explicitly accepts browser evidence for R01 or requests physical-device evidence; hardware remains UNVERIFIED"
     ],
-    "limit": "One draft PR, no automatic merge, no production changes"
+    "limit": "No R02 before explicit review/waiver; preserve PR #74, no auto-merge or production changes.",
+    "conditionalFollowingRound": {
+      "round": "R02",
+      "hypothesis": "A fixed spherical no-through boundary reduces wall normal velocity and tracer penetration compared with identical seed and input periodic baseline; no dynamic walls.",
+      "status": "PROPOSED / GATED"
+    }
   },
-  "policy": "Read LOOP.md; do not duplicate pending rounds."
+  "policy": "Read LOOP.md; do not duplicate pending rounds.",
+  "candidate": {
+    "round": "R01",
+    "branch": "research/physics-r01",
+    "path": "experiments/R01-browser-reproduction/",
+    "status": "BROWSER_TESTED",
+    "numerical": "NUMERIC_TESTED",
+    "browserNumericalUI": "BROWSER_TESTED",
+    "webgl2": "BROWSER_TESTED (SwiftShader software only)",
+    "review": "PENDING",
+    "evidenceCommit": "70f77ba08d1e2f4753e9fd9d163c129c44e1356d",
+    "hardware": "UNVERIFIED",
+    "latestEvidenceCommit": "edabc0b576155e74da61f4400ea7962532d5cdc7",
+    "latestEvidence": "experiments/R01-browser-reproduction/2026-11-30-webgl2-evidence.json",
+    "previousBlockedEvidenceRetained": true
+  }
 }
